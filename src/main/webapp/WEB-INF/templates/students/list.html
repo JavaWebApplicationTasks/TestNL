@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Học sinh</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; background: #fff; }
+        th { background: #007bff; color: white; }
+        .btn { padding: 6px 12px; text-decoration: none; border-radius: 4px; color: white; background: #28a745; display: inline-block; }
+        .btn-edit { background: #ffc107; color: black; }
+        .btn-danger { background: #dc3545; color: white; }
+        .alert-empty { color: #856404; background-color: #fff3cd; padding: 15px; margin-top: 15px; border: 1px solid #ffeeba; border-radius: 4px; }
+    </style>
+</head>
+<body style="background: #f4f6f9;">
+
+<h2>Hệ thống Quản lý Học sinh</h2>
+
+
+<form th:action="@{/students}" method="get" style="margin-bottom: 15px;">
+    <input type="text" name="keyword" th:value="${keyword}" placeholder="Nhập tên hoặc mã học sinh..." style="padding: 8px; width: 300px;">
+    <button type="submit" style="padding: 8px 15px; cursor: pointer;">Tìm kiếm</button>
+    <a th:href="@{/students/create}" class="btn" style="float: right;">+ Thêm Học sinh mới</a>
+</form>
+
+
+<div th:if="${#lists.isEmpty(students)}" class="alert-empty">
+    Chưa có học sinh nào.
+</div>
+
+<!-- Bảng danh sách[cite: 5] -->
+<table th:unless="${#lists.isEmpty(students)}">
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Họ tên</th>
+        <th>Mã HS</th>
+        <th>Ngày sinh</th>
+        <th>Lớp</th>
+        <th>Điểm TB</th>
+        <th>Thao tác</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="s, stat : ${students}">
+        <td th:text="${stat.count}"></td>
+        <td th:text="${s.fullName}"></td>
+        <td th:text="${s.studentCode}"></td>
+        <td th:text="${#temporals.format(s.birthDate, 'dd/MM/yyyy')}"></td>
+        <td th:text="${s.className}"></td>
+
+        <td th:text="${#numbers.formatDecimal(s.averageScore, 1, 'COMMA', 1, 'POINT')}"></td>
+        <td>
+            <a th:href="@{/students/edit/{id}(id=${s.id})}" class="btn btn-edit">Sửa</a>
+
+            <a th:href="@{/students/delete/{id}(id=${s.id})}" class="btn btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa học sinh này không?');">Xóa</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
